@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Android App Template"
+rootProject.name = "Dosefy"
 include(":app")
  

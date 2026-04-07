@@ -1,6 +1,9 @@
 <resources>
-    <string name="app_name">Android App Template</string>
-    <string name="title_home">Home</string>
+    <string name="app_name">Dosefy</string>
+    <string name="title_home">Itens</string>
     <string name="title_dashboard">Dashboard</string>
     <string name="title_notifications">Notifications</string>
+    <string name="sem_itens">Nenhum item cadastrado ainda.</string>
+    <string name="salvar_item">Salvar item</string>
+    <string name="novo_item">Novo item</string>
 </resources>
