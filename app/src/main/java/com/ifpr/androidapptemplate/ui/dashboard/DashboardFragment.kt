@@ -34,11 +34,11 @@ class DashboardFragment : Fragment() {
         val usuarioAtual = FirebaseAuth.getInstance().currentUser
 
         if (usuarioAtual == null) {
-            Toast.makeText(requireContext(), "Faça login para cadastrar um item", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Faca login para cadastrar um item.", Toast.LENGTH_SHORT)
+                .show()
             return
         }
 
-        // TODO: coletar os dados do formulário
         val nome = binding.editTextNome.text.toString().trim()
         val endereco = binding.editTextEndereco.text.toString().trim()
         val categoria = binding.editTextCategoria.text.toString().trim()
@@ -46,13 +46,18 @@ class DashboardFragment : Fragment() {
         val descricao = binding.editTextDescricao.text.toString().trim()
 
         if (nome.isEmpty() || endereco.isEmpty() || categoria.isEmpty() || quantidadeTexto.isEmpty()) {
-            Toast.makeText(requireContext(), "Preencha nome, endereço, categoria e quantidade", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                requireContext(),
+                "Preencha nome, endereco, categoria e quantidade.",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
         val quantidade = quantidadeTexto.toIntOrNull()
         if (quantidade == null || quantidade < 0) {
-            Toast.makeText(requireContext(), "Informe uma quantidade válida", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Informe uma quantidade valida.", Toast.LENGTH_SHORT)
+                .show()
             return
         }
 
@@ -61,11 +66,11 @@ class DashboardFragment : Fragment() {
         val itemId = database.push().key
 
         if (itemId == null) {
-            Toast.makeText(requireContext(), "Não foi possível gerar o ID do item", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Nao foi possivel gerar o ID do item.", Toast.LENGTH_SHORT)
+                .show()
             return
         }
 
-        // TODO: armazenar os dados no objeto Item
         val item = Item(
             id = itemId,
             nome = nome,
@@ -75,14 +80,19 @@ class DashboardFragment : Fragment() {
             descricao = descricao
         )
 
+        binding.buttonSalvarItemDashboard.isEnabled = false
+
         database.child(itemId).setValue(item)
             .addOnSuccessListener {
+                binding.buttonSalvarItemDashboard.isEnabled = true
                 binding.textDashboardStatus.visibility = View.VISIBLE
                 binding.textDashboardStatus.text = "Item salvo com sucesso!"
                 limparFormulario()
-                Toast.makeText(requireContext(), "Item cadastrado com sucesso!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Item cadastrado com sucesso!", Toast.LENGTH_SHORT)
+                    .show()
             }
             .addOnFailureListener { exception ->
+                binding.buttonSalvarItemDashboard.isEnabled = true
                 binding.textDashboardStatus.visibility = View.VISIBLE
                 binding.textDashboardStatus.text = "Erro ao salvar item"
                 Toast.makeText(

@@ -5,6 +5,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import com.ifpr.androidapptemplate.R
 import com.ifpr.androidapptemplate.model.Item
@@ -40,19 +41,19 @@ class CadastroItemActivity : AppCompatActivity() {
         val categoria = categoriaEditText.text.toString().trim()
 
         if (nome.isEmpty() || quantidadeTexto.isEmpty()) {
-            Toast.makeText(this, "Preencha ao menos nome e quantidade", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Preencha ao menos nome e quantidade.", Toast.LENGTH_SHORT).show()
             return
         }
 
         val quantidade = quantidadeTexto.toIntOrNull()
         if (quantidade == null || quantidade < 0) {
-            Toast.makeText(this, "Informe uma quantidade válida", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Informe uma quantidade valida.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val usuarioAtual = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        val usuarioAtual = FirebaseAuth.getInstance().currentUser
         if (usuarioAtual == null) {
-            Toast.makeText(this, "Faça login para cadastrar um item", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Faca login para cadastrar um item.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -60,7 +61,7 @@ class CadastroItemActivity : AppCompatActivity() {
         val itemId = database.push().key
 
         if (itemId == null) {
-            Toast.makeText(this, "Não foi possível gerar o ID do item", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Nao foi possivel gerar o ID do item.", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -73,13 +74,17 @@ class CadastroItemActivity : AppCompatActivity() {
             descricao = descricao
         )
 
+        salvarButton.isEnabled = false
+
         database.child(itemId).setValue(item)
             .addOnSuccessListener {
                 Toast.makeText(this, "Item cadastrado com sucesso!", Toast.LENGTH_SHORT).show()
                 finish()
             }
             .addOnFailureListener { exception ->
-                Toast.makeText(this, "Erro ao salvar item: ${exception.message}", Toast.LENGTH_LONG).show()
+                salvarButton.isEnabled = true
+                Toast.makeText(this, "Erro ao salvar item: ${exception.message}", Toast.LENGTH_LONG)
+                    .show()
             }
     }
 }

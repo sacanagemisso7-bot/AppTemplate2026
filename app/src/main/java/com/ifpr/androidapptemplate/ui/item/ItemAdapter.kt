@@ -17,12 +17,13 @@ class ItemAdapter(
             binding.textCategoriaItem.text = buildString {
                 append(if (item.categoria.isBlank()) "Sem categoria" else item.categoria)
                 if (item.endereco.isNotBlank()) {
-                    append(" • ")
+                    append(" - ")
                     append(item.endereco)
                 }
             }
             binding.textQuantidadeItem.text = "Quantidade: ${item.quantidade}"
-            binding.textDescricaoItem.text = if (item.descricao.isBlank()) "Sem descrição" else item.descricao
+            binding.textDescricaoItem.text =
+                if (item.descricao.isBlank()) "Sem descricao" else item.descricao
         }
     }
 

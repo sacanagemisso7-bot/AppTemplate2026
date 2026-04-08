@@ -7,8 +7,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import com.ifpr.androidapptemplate.databinding.FragmentHomeBinding
@@ -22,6 +24,8 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var itemAdapter: ItemAdapter
     private val itens = mutableListOf<Item>()
+    private var itensRef: DatabaseReference? = null
+    private var itensListener: ValueEventListener? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,17 +47,21 @@ class HomeFragment : Fragment() {
     }
 
     private fun carregarItens() {
-        val usuarioAtual = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        itensListener?.let { listener ->
+            itensRef?.removeEventListener(listener)
+        }
+
+        val usuarioAtual = FirebaseAuth.getInstance().currentUser
         if (usuarioAtual == null) {
             itens.clear()
             itemAdapter.updateData(itens)
             binding.textSemItens.visibility = View.VISIBLE
-            binding.textSemItens.text = "Faça login para visualizar os itens"
+            binding.textSemItens.text = "Faca login para visualizar os itens."
             return
         }
 
-        val database = FirebaseDatabase.getInstance().getReference("itens").child(usuarioAtual.uid)
-        database.addValueEventListener(object : ValueEventListener {
+        itensRef = FirebaseDatabase.getInstance().getReference("itens").child(usuarioAtual.uid)
+        itensListener = object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 itens.clear()
                 for (itemSnapshot in snapshot.children) {
@@ -62,6 +70,7 @@ class HomeFragment : Fragment() {
                         itens.add(item)
                     }
                 }
+
                 itemAdapter.updateData(itens)
                 binding.textSemItens.visibility = if (itens.isEmpty()) View.VISIBLE else View.GONE
             }
@@ -70,10 +79,17 @@ class HomeFragment : Fragment() {
                 binding.textSemItens.visibility = View.VISIBLE
                 binding.textSemItens.text = "Erro ao carregar itens"
             }
-        })
+        }
+
+        itensRef?.addValueEventListener(itensListener!!)
     }
 
     override fun onDestroyView() {
+        itensListener?.let { listener ->
+            itensRef?.removeEventListener(listener)
+        }
+        itensListener = null
+        itensRef = null
         super.onDestroyView()
         _binding = null
     }
